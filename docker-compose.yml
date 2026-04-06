@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:14
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=kovorkingi_db
+    restart: always
+
+  backend:
+    build: ./backend
+    command: gunicorn --bind 0.0.0.0:8000 core.wsgi:application
+    volumes:
+      - static_volume:/app/staticfiles
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/kovorkingi_db
+      - DEBUG=False
+      - ALLOWED_HOSTS=*
+    depends_on:
+      - db
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+    volumes:
+      - frontend_build:/app/dist
+    restart: always
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - static_volume:/app/backend/staticfiles
+      - frontend_build:/app/frontend/dist
+    depends_on:
+      - backend
+      - frontend
+    restart: always
+
+volumes:
+  postgres_data:
+  static_volume:
+  frontend_build:
