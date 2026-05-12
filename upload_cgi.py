@@ -20,7 +20,10 @@ CGIHandler().run(application)
 
 htaccess_content = """Options +ExecCGI
 AddHandler cgi-script .cgi
+CGIPassAuth On
 RewriteEngine On
+RewriteCond %{HTTP:Authorization} ^(.*)
+RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^(.*)$ dispatch.cgi/$1 [QSA,L]
 """.encode('utf-8')

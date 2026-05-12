@@ -9,5 +9,5 @@ class BookingViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         # Users can only see their own bookings
-        return Booking.objects.filter(user=self.request.user).order_by('-created_at')
+        return Booking.objects.filter(user=self.request.user).select_related('coworking', 'tariff').order_by('-created_at')
 

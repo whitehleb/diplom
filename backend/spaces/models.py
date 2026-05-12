@@ -8,6 +8,8 @@ class Coworking(models.Model):
     description = models.TextField(verbose_name="Описание")
     is_active = models.BooleanField(default=True, verbose_name="Активен (Отображается на сайте)")
     image_url = models.URLField(blank=True, null=True, verbose_name="Ссылка на главное фото")
+    image_url_2 = models.URLField(blank=True, null=True, verbose_name="Фото 2")
+    image_url_3 = models.URLField(blank=True, null=True, verbose_name="Фото 3")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
 
     class Meta:
@@ -38,6 +40,7 @@ class Tariff(models.Model):
     class BillingPeriod(models.TextChoices):
         HOURLY = 'HOURLY', '1 час'
         DAILY = 'DAILY', '1 день (Сутки)'
+        WEEKLY = 'WEEKLY', '1 неделя'
         MONTHLY = 'MONTHLY', '1 месяц'
 
     coworking = models.ForeignKey(Coworking, on_delete=models.CASCADE, related_name='tariffs', verbose_name="Коворкинг")

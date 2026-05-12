@@ -18,6 +18,50 @@ const getMinPrice = (cw) => {
   return null;
 };
 
+function CardCarousel({ coworking, isFavorite, handleFavoriteClick }) {
+  const [idx, setIdx] = useState(0);
+  const images = [coworking.image_url, coworking.image_url_2, coworking.image_url_3].filter(Boolean);
+
+  const next = (e) => { e.preventDefault(); e.stopPropagation(); setIdx(i => (i + 1) % images.length); };
+  const prev = (e) => { e.preventDefault(); e.stopPropagation(); setIdx(i => (i - 1 + images.length) % images.length); };
+
+  return (
+    <div className="h-48 bg-gray-200 relative group">
+      {images.length > 0 ? (
+        <img src={images[idx]} alt={coworking.name} className="w-full h-full object-cover transition-opacity duration-300" />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center text-gray-400">Нет фото</div>
+      )}
+      {images.length > 1 && (
+        <>
+          <button onClick={prev} className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-700 opacity-0 group-hover:opacity-100 transition shadow-sm z-10 hover:bg-white">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+          <button onClick={next} className="absolute right-12 top-1/2 -translate-y-1/2 w-7 h-7 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-700 opacity-0 group-hover:opacity-100 transition shadow-sm z-10 hover:bg-white">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" /></svg>
+          </button>
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+            {images.map((_, i) => (
+              <span key={i} className={`w-1.5 h-1.5 rounded-full transition ${i === idx ? 'bg-white scale-125' : 'bg-white/50'}`} />
+            ))}
+          </div>
+        </>
+      )}
+      <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold text-gray-800 shadow-sm">
+        Екатеринбург
+      </div>
+      <button 
+        onClick={handleFavoriteClick}
+        className="absolute top-4 right-4 p-2 bg-white/90 backdrop-blur-sm rounded-full text-gray-400 hover:text-red-500 transition shadow-sm z-10"
+      >
+        <svg className={`w-5 h-5 ${isFavorite ? 'text-red-500 fill-current' : ''}`} fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 function CoworkingCard({ coworking }) {
   const { user, profile, toggleFavorite } = useContext(AuthContext);
   const minPriceVal = getMinPrice(coworking);
@@ -38,26 +82,9 @@ function CoworkingCard({ coworking }) {
   return (
     <motion.div 
       whileHover={{ y: -5 }}
-      className="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow border border-gray-100 overflow-hidden flex flex-col"
+      className="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow border-2 border-brand-600/30 overflow-hidden flex flex-col"
     >
-      <div className="h-48 bg-gray-200 relative">
-        {coworking.image_url ? (
-          <img src={coworking.image_url} alt={coworking.name} className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-400">Нет фото</div>
-        )}
-        <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold text-gray-800 shadow-sm">
-          Екатеринбург
-        </div>
-        <button 
-            onClick={handleFavoriteClick}
-            className="absolute top-4 right-4 p-2 bg-white/90 backdrop-blur-sm rounded-full text-gray-400 hover:text-red-500 transition shadow-sm z-10"
-        >
-            <svg className={`w-5 h-5 ${isFavorite ? 'text-red-500 fill-current' : ''}`} fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-            </svg>
-        </button>
-      </div>
+      <CardCarousel coworking={coworking} isFavorite={isFavorite} handleFavoriteClick={handleFavoriteClick} />
       <div className="p-5 flex flex-col flex-grow">
         <h3 className="text-xl font-bold text-gray-900 mb-1">{coworking.name}</h3>
         <p className="text-sm text-gray-500 mb-4 flex items-center">
@@ -72,9 +99,9 @@ function CoworkingCard({ coworking }) {
         <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-50">
           <div>
             <p className="text-xs text-gray-500 uppercase font-semibold">Цена от</p>
-            <p className="text-lg font-bold text-indigo-600">{minPrice}{minPrice !== 'По запросу' ? '₽ / день' : ''}</p>
+            <p className="text-lg font-bold text-brand-600">{minPrice}{minPrice !== 'По запросу' ? '₽ / день' : ''}</p>
           </div>
-          <Link to={`/coworking/${coworking.id}`} className="px-4 py-2 bg-indigo-50 text-indigo-600 font-medium rounded-lg hover:bg-indigo-100 transition">
+          <Link to={`/coworking/${coworking.id}`} className="px-4 py-2 bg-brand-50 text-brand-600 font-medium rounded-lg hover:bg-brand-100 transition">
             Подробнее
           </Link>
         </div>
@@ -136,7 +163,7 @@ function Home() {
   return (
     <div>
       {/* Hero Section */}
-      <div className="bg-indigo-600 rounded-3xl p-10 mb-12 text-center text-white shadow-lg relative overflow-visible z-20">
+      <div className="bg-brand-600 rounded-3xl p-10 mb-12 text-center text-white shadow-lg relative overflow-visible z-20">
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=80')] opacity-20 bg-cover bg-center rounded-3xl"></div>
         <div className="relative z-10">
           <motion.h1 
@@ -146,7 +173,7 @@ function Home() {
           >
             Аренда коворкинга в Екатеринбурге
           </motion.h1>
-          <p className="text-lg md:text-xl text-indigo-100 mb-8 max-w-2xl mx-auto">
+          <p className="text-lg md:text-xl text-brand-100 mb-8 max-w-2xl mx-auto">
             Найди идеальное рабочее место, переговорку или мини-офис без комиссии от собственников.
           </p>
           
@@ -163,7 +190,7 @@ function Home() {
                   onFocus={() => setShowSearchDropdown(searchTerm.length > 0)}
                   onBlur={() => setTimeout(() => setShowSearchDropdown(false), 200)}
                   placeholder="Поиск по названию или улице..." 
-                  className="w-full px-5 py-4 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-sm"
+                  className="w-full px-5 py-4 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-400 shadow-sm"
                 />
                 
                 {/* Search Dropdown */}
@@ -194,7 +221,7 @@ function Home() {
                   const catalogSection = document.getElementById('catalog');
                   if(catalogSection) catalogSection.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="px-8 py-4 bg-gray-900 text-white rounded-xl font-bold hover:bg-gray-800 transition shadow-sm"
+                className="px-8 py-4 bg-white text-brand-600 rounded-xl font-bold hover:bg-brand-50 transition shadow-md"
               >
                 Найти
               </button>
@@ -212,13 +239,13 @@ function Home() {
           <div className="flex items-center gap-2">
             <button 
               onClick={() => setFilterActive(!filterActive)} 
-              className={`px-4 py-2 border rounded-lg text-sm font-medium transition ${filterActive ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}`}
+              className={`px-4 py-2 border rounded-lg text-sm font-medium transition ${filterActive ? 'bg-brand-600 border-brand-600 text-white shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}`}
             >
               До 1000₽ / день
             </button>
             <button 
               onClick={handleSortToggle} 
-              className={`px-4 py-2 border rounded-lg text-sm font-medium transition flex items-center min-w-[140px] justify-center ${sortOrder ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}`}
+              className={`px-4 py-2 border rounded-lg text-sm font-medium transition flex items-center min-w-[140px] justify-center ${sortOrder ? 'bg-brand-50 border-brand-200 text-brand-700' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}`}
             >
               <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
               {sortOrder === 'asc' ? 'Цена: Дешевле' : (sortOrder === 'desc' ? 'Цена: Дороже' : 'По цене (По ум.)')}
@@ -241,8 +268,8 @@ function Home() {
               <h3 className="text-xl font-bold text-gray-900 mb-2">По вашему запросу ничего не найдено</h3>
               <p className="text-gray-500">Попробуйте изменить поисковый запрос или сбросить фильтры.</p>
               <div className="mt-6 space-x-4">
-                <button onClick={() => setSearchTerm('')} className="text-indigo-600 font-medium hover:underline">Очистить поиск</button>
-                {filterActive && <button onClick={() => setFilterActive(false)} className="text-indigo-600 font-medium hover:underline">Сбросить фильтр цены</button>}
+                <button onClick={() => setSearchTerm('')} className="text-brand-600 font-medium hover:underline">Очистить поиск</button>
+                {filterActive && <button onClick={() => setFilterActive(false)} className="text-brand-600 font-medium hover:underline">Сбросить фильтр цены</button>}
               </div>
             </div>
           )
@@ -259,25 +286,25 @@ function Layout({ children }) {
     <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
       <header className="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/" className="text-2xl font-bold text-indigo-600 tracking-tight flex items-center">
+          <Link to="/" className="text-2xl font-bold text-brand-600 tracking-tight flex items-center">
             <svg className="w-8 h-8 mr-2" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 9h-2V7h-2v5H6v2h2v5h2v-5h2v-2z"></path></svg>
             Коворкинги<span className="text-gray-900">.Екб</span>
           </Link>
           <nav className="hidden md:flex space-x-8">
-            <Link to="/" className="text-gray-600 hover:text-indigo-600 font-medium transition">Коворкинги</Link>
-            <Link to="/map" className="text-gray-600 hover:text-indigo-600 font-medium transition">На карте</Link>
-            <Link to="/about" className="text-gray-600 hover:text-indigo-600 font-medium transition">О нас</Link>
+            <Link to="/" className="text-gray-600 hover:text-brand-600 font-medium transition">Коворкинги</Link>
+            <Link to="/map" className="text-gray-600 hover:text-brand-600 font-medium transition">На карте</Link>
+            <Link to="/about" className="text-gray-600 hover:text-brand-600 font-medium transition">О нас</Link>
           </nav>
           <div className="flex items-center space-x-4">
             {user ? (
               <>
-                <Link to="/cabinet" className="text-indigo-600 font-medium transition flex items-center"><svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg> {user.username}</Link>
-                <button onClick={logoutUser} className="text-gray-500 hover:text-red-500 font-medium text-sm transition transition">Выйти</button>
+                <Link to="/cabinet" className="text-brand-600 font-medium transition flex items-center"><svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg> {user.username}</Link>
+                <button onClick={logoutUser} className="text-gray-500 hover:text-red-500 font-medium text-sm transition">Выйти</button>
               </>
             ) : (
               <>
-                <Link to="/login" className="text-gray-600 hover:text-indigo-600 font-medium transition">Войти</Link>
-                <Link to="/register" className="hidden sm:inline-flex px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium text-sm">
+                <Link to="/login" className="text-gray-600 hover:text-brand-600 font-medium transition">Войти</Link>
+                <Link to="/register" className="hidden sm:inline-flex px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition font-medium text-sm">
                   Регистрация
                 </Link>
               </>

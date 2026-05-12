@@ -31,7 +31,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-m7bod87npsn#g-lz#-)^%tcs1+&vvpg$-v%83#efmr=^0df3^o'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True # temporarily true for manual admin debug if needed, can revert later
+DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
 
 ALLOWED_HOSTS = ['*']
 
@@ -164,7 +164,11 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # WhiteNoise settings
 WHITENOISE_ROOT = os.path.join(BASE_DIR, 'dist')
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+STORAGES = {
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field

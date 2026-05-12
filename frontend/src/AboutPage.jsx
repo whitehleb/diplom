@@ -28,14 +28,14 @@ export default function AboutPage() {
         >
             <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                 {/* Hero Section */}
-                <div className="bg-indigo-600 px-8 py-16 text-center text-white relative overflow-hidden">
+                <div className="bg-brand-600 px-8 py-16 text-center text-white relative overflow-hidden">
                     <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1600&q=80')] opacity-10 bg-cover bg-center"></div>
                     <div className="relative z-10">
-                        <div className="inline-block bg-indigo-500/50 backdrop-blur-md px-4 py-1.5 rounded-full text-indigo-100 text-sm font-bold uppercase tracking-wider mb-4 border border-indigo-400/50">
+                        <div className="inline-block bg-brand-500/50 backdrop-blur-md px-4 py-1.5 rounded-full text-brand-100 text-sm font-bold uppercase tracking-wider mb-4 border border-brand-400/50">
                             Booking для коворкингов
                         </div>
                         <h1 className="text-4xl md:text-5xl font-bold mb-4">{info?.title || "О проекте"}</h1>
-                        <p className="text-xl text-indigo-100 max-w-2xl mx-auto opacity-90">
+                        <p className="text-xl text-brand-100 max-w-2xl mx-auto opacity-90">
                             Ваш надежный компаньон в мире гибких рабочих пространств.
                         </p>
                     </div>
@@ -45,13 +45,13 @@ export default function AboutPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
                         <div>
                             <h2 className="text-3xl font-bold text-gray-900 mb-6">Наша миссия</h2>
-                            <div className="prose prose-indigo prose-lg text-gray-600 leading-relaxed whitespace-pre-wrap">
+                            <div className="prose prose-emerald prose-lg text-gray-600 leading-relaxed whitespace-pre-wrap">
                                 {info?.mission_statement || "Мы стремимся сделать поиск и бронирование коворкингов максимально простым и удобным процессом для каждого специалиста."}
                             </div>
                             
                             <div className="mt-10 grid grid-cols-2 gap-6">
-                                <div className="bg-indigo-50 p-5 rounded-2xl">
-                                    <div className="text-3xl font-black text-indigo-600 mb-1">50+</div>
+                                <div className="bg-brand-50 p-5 rounded-2xl">
+                                    <div className="text-3xl font-black text-brand-600 mb-1">50+</div>
                                     <div className="text-sm font-medium text-gray-700">Пространств в системе</div>
                                 </div>
                                 <div className="bg-green-50 p-5 rounded-2xl">
@@ -62,7 +62,7 @@ export default function AboutPage() {
                         </div>
 
                         <div className="relative">
-                            <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-3xl transform rotate-3 scale-105 opacity-20 blur-xl"></div>
+                            <div className="absolute inset-0 bg-gradient-to-tr from-brand-500 to-purple-500 rounded-3xl transform rotate-3 scale-105 opacity-20 blur-xl"></div>
                             <img 
                                 src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&q=80" 
                                 alt="Coworking Team" 

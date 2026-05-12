@@ -19,4 +19,4 @@ class CoworkingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Coworking
-        fields = ['id', 'name', 'address', 'latitude', 'longitude', 'description', 'is_active', 'image_url', 'tariffs']
+        fields = ['id', 'name', 'address', 'latitude', 'longitude', 'description', 'is_active', 'image_url', 'image_url_2', 'image_url_3', 'tariffs']

@@ -40,7 +40,7 @@ export default function MapPage() {
       <div className="flex-1 w-full bg-gray-100 relative min-h-[600px]">
         {loading ? (
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-indigo-600 font-medium">Загрузка карты...</span>
+            <span className="text-brand-600 font-medium">Загрузка карты...</span>
           </div>
         ) : (
           <YMaps query={{ apikey: 'efbd5a57-0aed-478f-8ad2-6f296316bf8a', lang: 'ru_RU' }}> 
@@ -77,9 +77,9 @@ export default function MapPage() {
                     <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #E5E7EB; padding-top: 12px;">
                       <div>
                         <span style="font-size: 11px; color: #9CA3AF; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 2px;">Цена от</span>
-                        <span style="font-weight: 700; color: #4F46E5; font-size: 16px;">${minPrice}₽</span>
+                        <span style="font-weight: 700; color: #004d43; font-size: 16px;">${minPrice}₽</span>
                       </div>
-                      <a href="/coworking/${coworking.id}" style="background-color: #4F46E5; color: white; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 500; display: inline-block; transition: background 0.2s;">К брони</a>
+                      <a href="/coworking/${coworking.id}" style="background-color: #004d43; color: white; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 500; display: inline-block; transition: background 0.2s;">К брони</a>
                     </div>
                   </div>
                 `;
@@ -94,7 +94,7 @@ export default function MapPage() {
                       hintContent: coworking.name
                     }}
                     options={{
-                      preset: 'islands#indigoDotIcon',
+                      preset: 'islands#darkGreenDotIcon',
                       hideIconOnBalloonOpen: false
                     }}
                     modules={['geoObject.addon.balloon', 'geoObject.addon.hint']}

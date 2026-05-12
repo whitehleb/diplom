@@ -48,37 +48,37 @@ export default function RegisterPage() {
                 <div className="grid grid-cols-2 gap-4">
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Имя</label>
-                        <input type="text" name="first_name" className="w-full border px-4 py-3 rounded-xl focus:ring-indigo-500" onChange={handleChange} required />
+                        <input type="text" name="first_name" className="w-full border px-4 py-3 rounded-xl focus:ring-brand-500" onChange={handleChange} required />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Фамилия</label>
-                        <input type="text" name="last_name" className="w-full border px-4 py-3 rounded-xl focus:ring-indigo-500" onChange={handleChange} required />
+                        <input type="text" name="last_name" className="w-full border px-4 py-3 rounded-xl focus:ring-brand-500" onChange={handleChange} required />
                     </div>
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Логин (Username)</label>
-                    <input type="text" name="username" className="w-full border px-4 py-3 rounded-xl focus:ring-indigo-500" onChange={handleChange} required />
+                    <input type="text" name="username" className="w-full border px-4 py-3 rounded-xl focus:ring-brand-500" onChange={handleChange} required />
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                    <input type="email" name="email" className="w-full border px-4 py-3 rounded-xl focus:ring-indigo-500" onChange={handleChange} required />
+                    <input type="email" name="email" className="w-full border px-4 py-3 rounded-xl focus:ring-brand-500" onChange={handleChange} required />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Пароль</label>
-                        <input type="password" name="password" className="w-full border px-4 py-3 rounded-xl focus:ring-indigo-500" onChange={handleChange} required />
+                        <input type="password" name="password" className="w-full border px-4 py-3 rounded-xl focus:ring-brand-500" onChange={handleChange} required />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Повторите пароль</label>
-                        <input type="password" name="password_confirm" className="w-full border px-4 py-3 rounded-xl focus:ring-indigo-500" onChange={handleChange} required />
+                        <input type="password" name="password_confirm" className="w-full border px-4 py-3 rounded-xl focus:ring-brand-500" onChange={handleChange} required />
                     </div>
                 </div>
-                <button type="submit" className="w-full bg-indigo-600 text-white font-bold py-4 rounded-xl hover:bg-indigo-700 transition mt-4">
+                <button type="submit" className="w-full bg-brand-600 text-white font-bold py-4 rounded-xl hover:bg-brand-700 transition mt-4">
                     Зарегистрироваться
                 </button>
             </form>
             <p className="mt-6 text-center text-gray-500">
-                Уже есть аккаунт? <Link to="/login" className="text-indigo-600 font-bold hover:underline">Войти</Link>
+                Уже есть аккаунт? <Link to="/login" className="text-brand-600 font-bold hover:underline">Войти</Link>
             </p>
         </motion.div>
     );

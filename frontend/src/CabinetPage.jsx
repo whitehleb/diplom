@@ -4,6 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import api from './api';
 import { motion } from 'framer-motion';
 
+const STATUS_MAP = {
+    'PENDING': { label: 'Ожидает оплаты', bg: 'bg-yellow-100', text: 'text-yellow-700' },
+    'CONFIRMED': { label: 'Подтверждено', bg: 'bg-green-100', text: 'text-green-700' },
+    'CANCELLED': { label: 'Отменено', bg: 'bg-red-100', text: 'text-red-700' },
+};
+
 export default function CabinetPage() {
     const { user, profile, logoutUser } = useContext(AuthContext);
     const navigate = useNavigate();
@@ -11,6 +17,26 @@ export default function CabinetPage() {
     
     const [bookings, setBookings] = useState([]);
     const [loading, setLoading] = useState(true);
+
+    // Controlled settings form state
+    const [settingsForm, setSettingsForm] = useState({
+        first_name: '',
+        last_name: '',
+        phone_number: '',
+    });
+    const [settingsMsg, setSettingsMsg] = useState({ type: '', text: '' });
+    const [settingsSaving, setSettingsSaving] = useState(false);
+
+    // Initialize form when profile loads
+    useEffect(() => {
+        if (profile) {
+            setSettingsForm({
+                first_name: profile.first_name || '',
+                last_name: profile.last_name || '',
+                phone_number: profile.phone_number || '',
+            });
+        }
+    }, [profile]);
 
     useEffect(() => {
         if (!user) {
@@ -31,6 +57,25 @@ export default function CabinetPage() {
         fetchData();
     }, [user, navigate]);
 
+    const handleSettingsChange = (e) => {
+        setSettingsForm({ ...settingsForm, [e.target.name]: e.target.value });
+    };
+
+    const handleSettingsSave = async () => {
+        setSettingsSaving(true);
+        setSettingsMsg({ type: '', text: '' });
+        try {
+            await api.patch('users/me/', settingsForm);
+            setSettingsMsg({ type: 'success', text: 'Настройки успешно сохранены!' });
+        } catch (err) {
+            const detail = err.response?.data;
+            const msg = detail ? Object.values(detail).flat().join(', ') : 'Ошибка сохранения';
+            setSettingsMsg({ type: 'error', text: msg });
+        } finally {
+            setSettingsSaving(false);
+        }
+    };
+
     if (!user) return null;
 
     if (loading) return <div className="text-center mt-20 text-gray-500">Загрузка кабинета...</div>;
@@ -43,7 +88,7 @@ export default function CabinetPage() {
             <div className="w-full md:w-1/4">
                 <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 sticky top-24">
                     <div className="flex flex-col items-center mb-6">
-                        <div className="w-24 h-24 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-full flex items-center justify-center text-3xl text-white font-bold mb-4 shadow-md">
+                        <div className="w-24 h-24 bg-gradient-to-tr from-brand-500 to-purple-500 rounded-full flex items-center justify-center text-3xl text-white font-bold mb-4 shadow-md">
                             {profile?.first_name ? profile.first_name[0] : (user?.username?.[0]?.toUpperCase() || 'U')}
                         </div>
                         <h2 className="text-xl font-bold text-gray-900">{profile?.first_name} {profile?.last_name}</h2>
@@ -51,27 +96,27 @@ export default function CabinetPage() {
                     </div>
 
                     {/* Дополнительная фишка: Программа лояльности */}
-                    <div className="bg-indigo-50 p-4 rounded-2xl mb-6">
-                        <div className="text-xs text-indigo-600 font-bold uppercase tracking-wider mb-1">Статус резидента</div>
+                    <div className="bg-brand-50 p-4 rounded-2xl mb-6">
+                        <div className="text-xs text-brand-600 font-bold uppercase tracking-wider mb-1">Статус резидента</div>
                         <div className="flex items-center justify-between">
                             <span className="font-bold text-gray-900">
                                 {bookings.length < 3 ? 'Bronze 🥉' : (bookings.length < 6 ? 'Silver 🥈' : (bookings.length < 10 ? 'Gold 🥇' : 'Platinum 💎'))}
                             </span>
-                            <span className="text-sm font-medium text-indigo-600">{bookings.length * 100} баллов</span>
+                            <span className="text-sm font-medium text-brand-600">{bookings.length * 100} баллов</span>
                         </div>
                         <div className="text-[10px] text-gray-400 mt-1 mb-2">
                            {bookings.length < 3 ? 'Ещё ' + (3 - bookings.length) + ' брони для Silver' : (bookings.length < 6 ? 'Ещё ' + (6 - bookings.length) + ' брони для Gold' : (bookings.length < 10 ? 'Ещё ' + (10 - bookings.length) + ' брони для Platinum' : 'Максимальный статус!'))}
                         </div>
-                        <div className="w-full bg-indigo-200 h-2 rounded-full overflow-hidden">
-                            <div className="bg-indigo-600 h-full transition-all duration-1000" style={{ width: `${Math.min((bookings.length / (bookings.length < 3 ? 3 : (bookings.length < 6 ? 6 : 10))) * 100, 100)}%` }}></div>
+                        <div className="w-full bg-brand-200 h-2 rounded-full overflow-hidden">
+                            <div className="bg-brand-600 h-full transition-all duration-1000" style={{ width: `${Math.min((bookings.length / (bookings.length < 3 ? 3 : (bookings.length < 6 ? 6 : 10))) * 100, 100)}%` }}></div>
                         </div>
                     </div>
 
                     <nav className="space-y-2">
-                        <button onClick={() => setActiveTab('bookings')} className={`w-full text-left px-4 py-3 rounded-xl font-medium transition ${activeTab === 'bookings' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>💼 Мои бронирования</button>
-                        <button onClick={() => setActiveTab('favorites')} className={`w-full text-left px-4 py-3 rounded-xl font-medium transition ${activeTab === 'favorites' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>❤️ Избранное</button>
-                        <button onClick={() => setActiveTab('payments')} className={`w-full text-left px-4 py-3 rounded-xl font-medium transition ${activeTab === 'payments' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>💳 Способы оплаты</button>
-                        <button onClick={() => setActiveTab('settings')} className={`w-full text-left px-4 py-3 rounded-xl font-medium transition ${activeTab === 'settings' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>⚙️ Настройки</button>
+                        <button onClick={() => setActiveTab('bookings')} className={`w-full text-left px-4 py-3 rounded-xl font-medium transition ${activeTab === 'bookings' ? 'bg-brand-50 text-brand-600' : 'text-gray-600 hover:bg-gray-50'}`}>💼 Мои бронирования</button>
+                        <button onClick={() => setActiveTab('favorites')} className={`w-full text-left px-4 py-3 rounded-xl font-medium transition ${activeTab === 'favorites' ? 'bg-brand-50 text-brand-600' : 'text-gray-600 hover:bg-gray-50'}`}>❤️ Избранное</button>
+                        <button onClick={() => setActiveTab('payments')} className={`w-full text-left px-4 py-3 rounded-xl font-medium transition ${activeTab === 'payments' ? 'bg-brand-50 text-brand-600' : 'text-gray-600 hover:bg-gray-50'}`}>💳 Способы оплаты</button>
+                        <button onClick={() => setActiveTab('settings')} className={`w-full text-left px-4 py-3 rounded-xl font-medium transition ${activeTab === 'settings' ? 'bg-brand-50 text-brand-600' : 'text-gray-600 hover:bg-gray-50'}`}>⚙️ Настройки</button>
                         <button onClick={logoutUser} className="w-full text-left px-4 py-3 rounded-xl font-medium text-red-500 hover:bg-red-50 transition mt-4">Выйти из аккаунта</button>
                     </nav>
                 </div>
@@ -93,7 +138,7 @@ export default function CabinetPage() {
                                     <div className="text-5xl mb-4">🪑</div>
                                     <h3 className="text-xl font-bold text-gray-900 mb-2">У вас пока нет бронирований</h3>
                                     <p className="text-gray-500 mb-6">Самое время найти идеальное место для работы.</p>
-                                    <button onClick={() => navigate('/')} className="bg-indigo-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-indigo-700 transition">Перейти в каталог</button>
+                                    <button onClick={() => navigate('/')} className="bg-brand-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-brand-700 transition">Перейти в каталог</button>
                                 </div>
                             ) : (
                                 <div className="space-y-4">
@@ -112,7 +157,9 @@ export default function CabinetPage() {
                                                 </div>
                                             </div>
                                             <div className="text-right">
-                                                <p className="text-sm text-gray-500 mb-1">Оплачено</p>
+                                                <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 ${(STATUS_MAP[book.status] || STATUS_MAP['PENDING']).bg} ${(STATUS_MAP[book.status] || STATUS_MAP['PENDING']).text}`}>
+                                                    {(STATUS_MAP[book.status] || STATUS_MAP['PENDING']).label}
+                                                </span>
                                                 <p className="font-bold text-xl text-gray-900">{book.total_price} ₽</p>
                                                 <p className="text-xs text-gray-400 mt-2">{new Date(book.created_at).toLocaleDateString('ru-RU')}</p>
                                             </div>
@@ -181,8 +228,8 @@ export default function CabinetPage() {
                                 </div>
                             </div>
                             
-                            <button className="flex items-center justify-center w-full max-w-md py-4 border-2 border-dashed border-gray-300 rounded-3xl text-gray-500 font-medium hover:border-indigo-500 hover:text-indigo-600 hover:bg-indigo-50 transition group cursor-pointer">
-                                <svg className="w-5 h-5 mr-2 text-gray-400 group-hover:text-indigo-500 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <button className="flex items-center justify-center w-full max-w-md py-4 border-2 border-dashed border-gray-300 rounded-3xl text-gray-500 font-medium hover:border-brand-500 hover:text-brand-600 hover:bg-brand-50 transition group cursor-pointer">
+                                <svg className="w-5 h-5 mr-2 text-gray-400 group-hover:text-brand-500 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                                 </svg>
                                 Привязать новую карту
@@ -193,27 +240,36 @@ export default function CabinetPage() {
                     {activeTab === 'settings' && (
                         <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
                             <h2 className="text-2xl font-bold text-gray-900 mb-6">Настройки профиля</h2>
-                            <form className="space-y-4 max-w-lg">
+                            {settingsMsg.text && (
+                                <div className={`p-4 rounded-xl mb-6 text-sm font-medium ${settingsMsg.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-500'}`}>
+                                    {settingsMsg.text}
+                                </div>
+                            )}
+                            <form className="space-y-4 max-w-lg" onSubmit={(e) => { e.preventDefault(); handleSettingsSave(); }}>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                                    <input type="email" disabled defaultValue={profile?.email} className="w-full border px-4 py-3 rounded-xl bg-gray-50 text-gray-500" />
+                                    <input type="email" disabled value={profile?.email || ''} className="w-full border px-4 py-3 rounded-xl bg-gray-50 text-gray-500" />
                                 </div>
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Имя</label>
-                                        <input type="text" defaultValue={profile?.first_name} className="w-full border px-4 py-3 rounded-xl focus:ring-indigo-500" />
+                                        <input type="text" name="first_name" value={settingsForm.first_name} onChange={handleSettingsChange} className="w-full border px-4 py-3 rounded-xl focus:ring-brand-500 focus:outline-none" />
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Фамилия</label>
-                                        <input type="text" defaultValue={profile?.last_name} className="w-full border px-4 py-3 rounded-xl focus:ring-indigo-500" />
+                                        <input type="text" name="last_name" value={settingsForm.last_name} onChange={handleSettingsChange} className="w-full border px-4 py-3 rounded-xl focus:ring-brand-500 focus:outline-none" />
                                     </div>
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Номер телефона</label>
-                                    <input type="text" defaultValue={profile?.phone_number} className="w-full border px-4 py-3 rounded-xl focus:ring-indigo-500" />
+                                    <input type="text" name="phone_number" value={settingsForm.phone_number} onChange={handleSettingsChange} className="w-full border px-4 py-3 rounded-xl focus:ring-brand-500 focus:outline-none" />
                                 </div>
-                                <button type="button" className="bg-indigo-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-indigo-700 transition mt-4">
-                                    Сохранить изменения
+                                <button 
+                                    type="submit" 
+                                    disabled={settingsSaving}
+                                    className={`font-bold px-6 py-3 rounded-xl transition mt-4 ${settingsSaving ? 'bg-brand-400 text-white cursor-not-allowed' : 'bg-brand-600 text-white hover:bg-brand-700'}`}
+                                >
+                                    {settingsSaving ? 'Сохранение...' : 'Сохранить изменения'}
                                 </button>
                             </form>
                         </div>

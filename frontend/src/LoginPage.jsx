@@ -38,7 +38,7 @@ export default function LoginPage() {
                     <input 
                         type="text" 
                         required
-                        className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                        className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none"
                         value={username} onChange={e => setUsername(e.target.value)} 
                     />
                 </div>
@@ -47,16 +47,16 @@ export default function LoginPage() {
                     <input 
                         type="password" 
                         required
-                        className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                        className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none"
                         value={password} onChange={e => setPassword(e.target.value)} 
                     />
                 </div>
-                <button type="submit" className="w-full bg-indigo-600 text-white font-bold py-4 rounded-xl hover:bg-indigo-700 transition">
+                <button type="submit" className="w-full bg-brand-600 text-white font-bold py-4 rounded-xl hover:bg-brand-700 transition">
                     Войти
                 </button>
             </form>
             <p className="mt-6 text-center text-gray-500">
-                Нет аккаунта? <Link to="/register" className="text-indigo-600 font-bold hover:underline">Зарегистрироваться</Link>
+                Нет аккаунта? <Link to="/register" className="text-brand-600 font-bold hover:underline">Зарегистрироваться</Link>
             </p>
         </motion.div>
     );
